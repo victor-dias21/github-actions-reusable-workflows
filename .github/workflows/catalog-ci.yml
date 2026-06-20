@@ -1,0 +1,37 @@
+name: Catalog CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catalog-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate workflow YAML
+        run: |
+          ruby -e 'require "yaml"; Dir[".github/workflows/*.yml", "examples/*.yml"].sort.each { |file| YAML.load_file(file); puts "ok #{file}" }'
+
+      - name: Check reusable workflow triggers
+        run: |
+          for file in .github/workflows/reusable-*.yml; do
+            grep -q "workflow_call:" "$file"
+          done
+
+      - name: Check required documentation
+        run: |
+          test -s README.md
+          test -s docs/security-guidelines.md
+          test -d examples

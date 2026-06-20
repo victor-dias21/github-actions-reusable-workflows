@@ -1,0 +1,16 @@
+name: Python
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  ci:
+    uses: victor-dias21/github-actions-reusable-workflows/.github/workflows/reusable-python-ci.yml@main
+    with:
+      python-version: "3.12"
+      install-command: "python -m pip install -r requirements-dev.txt"
+      lint-command: "ruff check ."
+      test-command: "pytest"

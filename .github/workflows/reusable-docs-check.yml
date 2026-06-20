@@ -1,0 +1,44 @@
+name: Reusable Docs Check
+
+on:
+  workflow_call:
+    inputs:
+      docs-path:
+        required: false
+        type: string
+        default: "."
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check markdown files exist
+        run: test -n "$(find '${{ inputs.docs-path }}' -name '*.md' -print -quit)"
+
+      - name: Check local markdown links
+        shell: python
+        run: |
+          from pathlib import Path
+          import re
+          root = Path("${{ inputs.docs-path }}")
+          missing = []
+          for md in root.rglob("*.md"):
+              text = md.read_text(encoding="utf-8")
+              for target in re.findall(r"\[[^\]]+\]\(([^)]+)\)", text):
+                  if "://" in target or target.startswith("#") or target.startswith("mailto:"):
+                      continue
+                  clean = target.split("#", 1)[0]
+                  if clean and not (md.parent / clean).exists():
+                      missing.append(f"{md}: {target}")
+          if missing:
+              raise SystemExit("Links locais quebrados:\n" + "\n".join(missing))

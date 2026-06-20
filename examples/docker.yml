@@ -1,0 +1,15 @@
+name: Docker
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  docker:
+    uses: victor-dias21/github-actions-reusable-workflows/.github/workflows/reusable-docker-build-push.yml@main
+    with:
+      image-name: ${{ github.repository }}
+      push: true
+    secrets:
+      registry_password: ${{ secrets.GITHUB_TOKEN }}

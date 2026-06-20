@@ -1,0 +1,12 @@
+name: Terraform Plan
+
+on:
+  pull_request:
+
+jobs:
+  plan:
+    uses: victor-dias21/github-actions-reusable-workflows/.github/workflows/reusable-terraform-plan-aws.yml@main
+    with:
+      aws-region: us-east-1
+      role-to-assume: arn:aws:iam::123456789012:role/github-actions-terraform-plan
+      working-directory: infra
